@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Well Do You Know MONAD?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #2D1B69;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+        }
+
+        /* Background pattern with logo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%232D1B69"/><path d="M20 20 L80 20 L80 80 L20 80 Z" fill="none" stroke="%23ffffff" stroke-width="2" opacity="0.1"/></svg>');
+            background-size: 200px 200px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .quiz-header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .monad-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: url('https://i.postimg.cc/JnhrmBxH/Molondak-in-Monad.jpg  ') center/contain no-repeat;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .quiz-title {
+           font-size: 2.2em;
+           margin-bottom: 20px;
+           text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+           color: #ffffff;
+           font-weight: bold;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #B794F6;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(183, 148, 246, 0.5);
+            color: white;
+            padding: 18px 25px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .answer-btn:hover {
+            background: rgba(183, 148, 246, 0.3);
+            border-color: #B794F6;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(183, 148, 246, 0.3);
+        }
+
+        .answer-btn:hover::before {
+            left: 100%;
+        }
+
+        .answer-btn.correct {
+            background: rgba(76, 175, 80, 0.8);
+            border-color: #4CAF50;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .answer-btn.incorrect {
+            background: rgba(244, 67, 54, 0.8);
+            border-color: #f44336;
+            box-shadow: 0 5px 20px rgba(244, 67, 54, 0.4);
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #B794F6, #9F7AEA);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(183, 148, 246, 0.4);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(183, 148, 246, 0.6);
+        }
+
+        .score {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: #B794F6;
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 2.3em;
+            margin-bottom: 25px;
+            background: linear-gradient(45deg, #ffffff, #B794F6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-image {
+            max-width: 300px;
+            width: 100%;
+            border-radius: 20px;
+            margin: 25px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #2D1B69, #553C9A);
+            color: white;
+            border: 2px solid #B794F6;
+            padding: 15px 35px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: linear-gradient(45deg, #553C9A, #B794F6);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(183, 148, 246, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #B794F6, #9F7AEA);
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Decorative elements */
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #B794F6, #9F7AEA, #B794F6);
+            border-radius: 25px;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 25px;
+                margin: 20px;
+            }
+            
+            .quiz-title {
+                font-size: 2em;
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+                padding: 15px;
+            }
+            
+            .answer-btn {
+                font-size: 1em;
+                padding: 15px 20px;
+            }
+
+            .monad-logo {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <div class="monad-logo"></div>
+            <h1 class="quiz-title">How Well Do You Know MONAD?</h1>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div id="quizContent">
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="answers" id="answersContainer"></div>
+                <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+            </div>
+        </div>
+
+        <div id="resultContainer" class="result-container hidden">
+            <div class="result-title" id="resultTitle"></div>
+            <img id="resultImage" class="result-image" src="" alt="Result">
+            <div class="score" id="finalScore"></div>
+            <button class="restart-btn" onclick="restartQuiz()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // All question variants
+        const allQuestions = [
+            // Variant 1
+            {
+                question: "What is Monad?",
+                answers: [
+                    "A) A centralized cryptocurrency exchange",
+                    "B) A high-performance EVM-compatible blockchain",
+                    "C) A gaming NFT marketplace"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is Monad's status at the time of the quiz launch?",
+                answers: [
+                    "A) Mainnet is live",
+                    "B) Only an idea, with no code",
+                    "C) Active testnet"
+                ],
+                correct: 2
+            },
+            {
+                question: "What does the Monad Foundation offer?",
+                answers: [
+                    "A) Token sales to investors",
+                    "B) Developer support and ecosystem development",
+                    "C) Management of a centralized wallet"
+                ],
+                correct: 1
+            },
+            {
+                question: "How can users obtain test tokens on Monad?",
+                answers: [
+                    "A) Buy them on an exchange",
+                    "B) Request them in Discord",
+                    "C) Use the Faucet on the testnet website"
+                ],
+                correct: 2
+            },
+            {
+                question: "What is Monad compatible with?",
+                answers: [
+                    "A) Only Solana",
+                    "B) Ethereum Virtual Machine (EVM)",
+                    "C) Bitcoin Script"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is Monad's key goal?",
+                answers: [
+                    "A) Completely replace Ethereum",
+                    "B) Deliver high speed and scalability while maintaining EVM compatibility",
+                    "C) Create a private network for banks"
+                ],
+                correct: 1
+            },
+            {
+                question: "What should you do first to start working with the Monad Testnet?",
+                answers: [
+                    "A) Write an email to the founder",
+                    "B) Add the testnet network to your wallet",
+                    "C) Register on an exchange"
+                ],
+                correct: 1
+            },
+            {
+                question: "What efforts are mentioned as part of the Monad Foundation's mission?",
+                answers: [
+                    "A) Mining and staking for everyone",
+                    "B) Decentralization, developer support, and ecosystem initiatives",
+                    "C) Creating a proprietary programming language"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following elements is NOT publicly disclosed on Monad's official resources?",
+                answers: [
+                    "A) Existence of a testnet",
+                    "B) Names of the project's founders",
+                    "C) EVM compatibility"
+                ],
+                correct: 1
+            },
+            {
+                question: "What distinguishes Monad from many other L1 blockchains?",
+                answers: [
+                    "A) It doesn't use smart contracts",
+                    "B) It promises very high throughput while maintaining full EVM compatibility",
+                    "C) It operates only offline"
+                ],
+                correct: 1
+            },
+            // Variant 2
+            {
+                question: "What is Monad?",
+                answers: [
+                    "A) A messaging mobile app",
+                    "B) A high-performance EVM-compatible blockchain",
+                    "C) A centralized stablecoin"
+                ],
+                correct: 1
+            },
+            {
+                question: "At what stage of development is Monad?",
+                answers: [
+                    "A) Closed alpha test with no public access",
+                    "B) Active public testnet",
+                    "C) Mainnet with billion-dollar market cap"
+                ],
+                correct: 1
+            },
+            {
+                question: "How can you get test tokens on Monad?",
+                answers: [
+                    "A) Buy them with real money on an exchange",
+                    "B) Request them from Keone Hon via direct messages",
+                    "C) Use the Faucet on the testnet website"
+                ],
+                correct: 2
+            },
+            {
+                question: "Which organization supports the development of the Monad ecosystem?",
+                answers: [
+                    "A) Ethereum Foundation",
+                    "B) Monad Foundation",
+                    "C) Solana Labs"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following is a co-founder of Monad?",
+                answers: [
+                    "A) Vitalik Buterin",
+                    "B) Keone Hon",
+                    "C) Sam Bankman-Fried"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which approach does Monad use to ensure compatibility with existing dApps?",
+                answers: [
+                    "A) Complete replacement of the Solidity language",
+                    "B) EVM compatibility",
+                    "C) Support for Rust smart contracts only"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is recommended as the first step when visiting the Monad Testnet for the first time?",
+                answers: [
+                    "A) Post a tweet with the hashtag #Monad",
+                    "B) Add the testnet network to your crypto wallet",
+                    "C) Download the official mobile app"
+                ],
+                correct: 1
+            },
+            {
+                question: "What goals does the Monad Foundation pursue?",
+                answers: [
+                    "A) Monetizing user data",
+                    "B) Supporting developers, ecosystem development, and decentralization",
+                    "C) Centralized control over all validators"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following facts about Monad is NOT confirmed by official sources?",
+                answers: [
+                    "A) Monad is EVM-compatible",
+                    "B) Keone Hon is a project co-founder",
+                    "C) Monad uses Proof-of-Work consensus"
+                ],
+                correct: 2
+            },
+            {
+                question: "What makes Monad especially attractive to Ethereum developers?",
+                answers: [
+                    "A) Complete incompatibility with MetaMask",
+                    "B) The ability to run existing EVM contracts with potentially high speed and low fees",
+                    "C) Mandatory replacement of all smart contracts with a new language"
+                ],
+                correct: 1
+            },
+            // Variant 3
+            {
+                question: "What should you do first when visiting the Monad Testnet for the first time?",
+                answers: [
+                    "A) Follow all team members' Twitter accounts",
+                    "B) Add the testnet to your wallet",
+                    "C) Send ETH to the project's official address"
+                ],
+                correct: 1
+            },
+            {
+                question: "Where can you get test tokens for the Monad Testnet?",
+                answers: [
+                    "A) In the 'Faucet' section on the testnet website",
+                    "B) On Binance exchange",
+                    "C) Via the project's Telegram bot"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which organization supports the development of the Monad protocol?",
+                answers: [
+                    "A) Ethereum Foundation",
+                    "B) Monad Foundation",
+                    "C) Web3 Foundation"
+                ],
+                correct: 1
+            },
+            {
+                question: "According to its official website, what is the Monad Foundation's goal?",
+                answers: [
+                    "A) Monetize user data",
+                    "B) Support developers, develop the ecosystem, and promote decentralization",
+                    "C) Launch its own centralized exchange"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following individuals is publicly named as a co-founder of Monad?",
+                answers: [
+                    "A) Gavin Wood",
+                    "B) Keone Hon",
+                    "C) Changpeng Zhao"
+                ],
+                correct: 1
+            },
+            {
+                question: "What type of compatibility does Monad claim?",
+                answers: [
+                    "A) Only with Cosmos SDK",
+                    "B) With Ethereum Virtual Machine (EVM)",
+                    "C) Only with its own virtual machine"
+                ],
+                correct: 1
+            },
+            {
+                question: "What allows Ethereum developers to easily migrate their dApps to Monad?",
+                answers: [
+                    "A) Complete code identity with Bitcoin",
+                    "B) EVM compatibility",
+                    "C) Automatic NFT conversion to Solana format"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following elements is NOT mentioned on the official Monad Foundation website?",
+                answers: [
+                    "A) Developer support",
+                    "B) Names of all team members",
+                    "C) Ecosystem development initiatives"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following is part of the current user experience on the Monad Testnet?",
+                answers: [
+                    "A) Ability to stake real coins",
+                    "B) Adding the network to your wallet and receiving test tokens",
+                    "C) Buying .monad domains"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following principles underlies the philosophy of the Monad Foundation?",
+                answers: [
+                    "A) Centralized management to increase speed",
+                    "B) Growth through closed partnerships with banks",
+                    "C) Ecosystem development through decentralization and developer support"
+                ],
+                correct: 2
+            }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        // Function to shuffle an array
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Function to select 10 random questions
+        function selectRandomQuestions() {
+            const shuffled = shuffleArray(allQuestions);
+            currentQuestions = shuffled.slice(0, 10);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / currentQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestion];
+            
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${currentQuestions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = answer;
+                button.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(button);
+            });
+            
+            document.getElementById('nextBtn').classList.add('hidden');
+            answered = false;
+            updateProgress();
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const question = currentQuestions[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach((button, index) => {
+                if (index === question.correct) {
+                    button.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    button.classList.add('incorrect');
+                }
+                button.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === question.correct) {
+                score++;
+            }
+            
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < currentQuestions.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('resultContainer').classList.remove('hidden');
+            
+            const resultTitle = document.getElementById('resultTitle');
+            const resultImage = document.getElementById('resultImage');
+            const finalScore = document.getElementById('finalScore');
+            
+            finalScore.textContent = `Your score: ${score} out of ${currentQuestions.length} correct answers`;
+            
+            if (score === 10) {
+                resultTitle.textContent = "Congratulations! You're now a true Molondak!";
+                resultImage.src = "https://i.postimg.cc/nVYrj9tj/molandak.png  ";
+                resultImage.alt = "Molondak";
+            } else {
+                resultTitle.textContent = "Don't be discouraged—try again!";
+                resultImage.src = "https://i.ibb.co/7s7xccr/Lying-down.png  ";
+                resultImage.alt = "Try again";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            
+            // Select new random questions
+            selectRandomQuestions();
+            
+            document.getElementById('quizContent').classList.remove('hidden');
+            document.getElementById('resultContainer').classList.add('hidden');
+            
+            displayQuestion();
+        }
+
+        function initQuiz() {
+            selectRandomQuestions();
+            displayQuestion();
+        }
+
+        // Initialize the quiz
+        initQuiz();
+    </script>
+</body>
+</html>
